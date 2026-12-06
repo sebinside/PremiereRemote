@@ -123,7 +123,9 @@ export class WsClient {
 
         this.ws.addEventListener("close", () => {
             clearTimeout(connectTimer);
-            console.warn(`[core] No WebSocket connection on port ${INTERNAL_WS_PORT}. Reconnecting...`);
+            console.warn(
+                `[core] No WebSocket connection on port ${INTERNAL_WS_PORT}. Reconnecting...`,
+            );
             this.ui.setStatus(Statuses.DISCONNECTED);
             this.scheduleReconnect();
         });

@@ -81,3 +81,15 @@ export async function returnsObject(): Promise<object> {
  * An action with an undocumented parameter.
  */
 export async function undocumentedParam(value: string): Promise<void> {}
+
+type Fruit = "apple" | "banana";
+
+/**
+ * An action with string literal union parameters.
+ * @param fruit A fruit, given as a type alias.
+ * @param size An inline literal union.
+ */
+export async function enumParams(
+    fruit: Fruit,
+    size?: "small" | "large",
+): Promise<void> {}

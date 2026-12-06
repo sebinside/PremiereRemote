@@ -147,6 +147,19 @@ describe("generateApi", () => {
             expect(params[0].schema.type).toBe("string");
         });
 
+        it("emits a string enum for string literal union parameters", () => {
+            const params = openApi.paths["/fixture/enumParams"].get.parameters;
+            expect(params[0].schema).toEqual({
+                type: "string",
+                enum: ["apple", "banana"],
+            });
+            expect(params[1].schema).toEqual({
+                type: "string",
+                enum: ["small", "large"],
+            });
+            expect(params[1].required).toBe(false);
+        });
+
         it("generates correct response schemas for non-void return types", () => {
             expect(
                 openApi.paths["/fixture/returnsNumber"].get.responses["200"]

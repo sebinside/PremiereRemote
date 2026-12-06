@@ -177,7 +177,7 @@ function extractParams(action, jsDoc) {
     const required = new Set();
     for (const param of action.getParameters()) {
         const paramName = param.getName();
-        const type = resolveParamType(param);
+        const schema = resolveParamSchema(param);
         const paramDoc = String(
             jsDoc
                 .getTags()
@@ -192,7 +192,7 @@ function extractParams(action, jsDoc) {
                 `   ⚠️ Warning: missing @param description for "${paramName}", parameter description will be empty`,
             );
         properties[paramName] = {
-            type,
+            ...schema,
             ...(paramDoc ? { description: paramDoc } : {}),
         };
         if (!param.isOptional()) required.add(paramName);
@@ -200,8 +200,22 @@ function extractParams(action, jsDoc) {
     return { properties, required };
 }
 
-/** Resolves the type of a parameter to a known OpenAPI type. Warns if no matching type is found. */
-function resolveParamType(param) {
+/**
+ * Resolves the type of a parameter to a known OpenAPI schema. Unions of string literals (e.g. `"video" | "audio"`) become a string enum.
+ * Warns if no matching type is found.
+ */
+function resolveParamSchema(param) {
+    const paramType = param.getType();
+    const members = (
+        paramType.isUnion() ? paramType.getUnionTypes() : [paramType]
+    ).filter((t) => !t.isUndefined() && !t.isNull());
+    if (members.length > 0 && members.every((t) => t.isStringLiteral())) {
+        return {
+            type: "string",
+            enum: members.map((t) => t.getLiteralValue()),
+        };
+    }
+
     const rawType = param
         .getType()
         .getText(undefined, TypeFormatFlags.NoTruncation);
@@ -218,7 +232,7 @@ function resolveParamType(param) {
         console.warn(
             `   ⚠️ Warning: unsupported parameter type "${rawType}", falling back to string`,
         );
-    return knownType ?? "string";
+    return { type: knownType ?? "string" };
 }
 
 /**

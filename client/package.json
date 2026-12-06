@@ -23,7 +23,7 @@
     "premiereremote-shared": "file:../shared"
   },
   "devDependencies": {
-    "@adobe/premierepro": "^26.3.0",
+    "@adobe/premierepro": "^27.0.0",
     "@eslint/js": "^10.0.1",
     "@types/node": "^25.7.0",
     "@typescript-eslint/eslint-plugin": "^8.59.3",
