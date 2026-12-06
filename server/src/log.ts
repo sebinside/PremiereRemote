@@ -23,44 +23,37 @@ export function logAndExit(label: string): (err: Error) => void {
 
 /**
  * Uniformly logs incoming API calls across all servers (HTTP, WS, MCP).
+ * Only the action is logged, to keep the console readable.
  *
  * Example:
  * ```
- *   [HTTP] → common/getAllVideoClips { trackIndex: '2' }
- *   [MCP] → common/getActiveSequenceName (no params)
+ *   [HTTP] → common/clips/clearSelection
  * ```
  */
-export function logIncomingCall(
-    server: string,
-    actionId: string,
-    params: Record<string, unknown>,
-): void {
-    log(
-        server,
-        `→ ${actionId}`,
-        Object.keys(params).length ? params : "(no params)",
-    );
+export function logIncomingCall(server: string, actionId: string): void {
+    log(server, `→ ${actionId}`);
 }
 
 /**
  * Uniformly logs outgoing API results across all servers (HTTP, WS, MCP).
+ * Successful results are not printed, as they (e.g. clip lists) would clutter the console. Failures are printed as errors.
  *
  * Example:
  * ```
- *   [HTTP] ← common/getAllVideoClips {
-        id: '68274cdd-70c5-410a-9c5b-9e14bb198f31',
-        status: 'OK',
-        result: [ { index: 2, name: 'Video 3', items: [Array] } ]
-        }
+ *   [HTTP] ← common/clips/getClips
+ *   [HTTP] ← common/clips/renameClips INTERNAL_ERROR: No clips selected.
  * ```
  */
 export function logOutgoingResult(
     server: string,
     actionId: string,
-    result: ClientMessage,
+    { status, message }: ClientMessage,
 ): void {
-    // Intentionally not stringifying the result, to minimize spamming the console with large JSON blobs.
-    log(server, `← ${actionId}`, result);
+    if (status === "OK") log(server, `← ${actionId}`);
+    else
+        console.error(
+            `${prefix(server)}← ${actionId} ${status}: ${message ?? "(no message)"}`,
+        );
 }
 
 /** Longest server label currently in use — keeps `[label]` prefixes aligned to the same width. */

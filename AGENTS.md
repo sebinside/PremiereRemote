@@ -26,7 +26,7 @@ Usage:
 
 ## UXP findings (Premiere 27.0)
 
-- Actions are computed against the state at their **creation**: several actions on the same clip in one transaction add up like deltas (two `createSetEndAction(E)` extend twice).
+- Actions are computed against the state at their **creation**: several actions on the same clip in one transaction add up like deltas (two `createSetEndAction(E)` extend twice). Validation also uses that state: a move that is only valid after a preceding trim fails with "Invalid parameter".
 - `TrackItem.createSetInPointAction` trims the head (start moves along). Only `createMoveAction` changes the start/in relation.
 - `createCloneTrackItemAction` returns no handle; find the clone by its start time after the transaction.
 - Passing `undefined` explicitly to optional UXP parameters can fail ("Illegal Parameter type"); omit the argument.

@@ -148,7 +148,7 @@ export class HttpServer implements ManagedServer {
                 : {}),
         };
 
-        logIncomingCall("HTTP", actionId, params);
+        logIncomingCall("HTTP", actionId);
         const result = await this.bridge.sendToUxp(actionId, params, "http");
         logOutgoingResult("HTTP", actionId, result);
 

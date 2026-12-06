@@ -26,34 +26,32 @@ describe("logError", () => {
 });
 
 describe("logAPICall", () => {
-    it("logs the actionId with its params, tagged with the server", () => {
+    it("logs only the actionId, tagged with the server", () => {
         const spy = vi.spyOn(console, "log").mockImplementation(() => {});
-        logIncomingCall("Test", "some/action", { foo: "bar" });
-        expect(spy).toHaveBeenCalledWith("[Test] → some/action", {
-            foo: "bar",
-        });
-        spy.mockRestore();
-    });
-
-    it("logs '(no params)' when params is empty", () => {
-        const spy = vi.spyOn(console, "log").mockImplementation(() => {});
-        logIncomingCall("Test", "some/action", {});
-        expect(spy).toHaveBeenCalledWith("[Test] → some/action", "(no params)");
+        logIncomingCall("Test", "some/action");
+        expect(spy).toHaveBeenCalledWith("[Test] → some/action");
         spy.mockRestore();
     });
 });
 
 describe("logAPIResult", () => {
-    it("logs the actionId with its result, tagged with the server", () => {
+    it("logs only the actionId for successful results", () => {
         const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+        logOutgoingResult("Test", "some/action", { id: "1", status: "OK" });
+        expect(spy).toHaveBeenCalledWith("[Test] ← some/action");
+        spy.mockRestore();
+    });
+
+    it("logs failures with status and message as errors", () => {
+        const spy = vi.spyOn(console, "error").mockImplementation(() => {});
         logOutgoingResult("Test", "some/action", {
             id: "1",
-            status: "OK",
+            status: "INTERNAL_ERROR",
+            message: "boom",
         });
-        expect(spy).toHaveBeenCalledWith("[Test] ← some/action", {
-            id: "1",
-            status: "OK",
-        });
+        expect(spy).toHaveBeenCalledWith(
+            "[Test] ← some/action INTERNAL_ERROR: boom",
+        );
         spy.mockRestore();
     });
 });

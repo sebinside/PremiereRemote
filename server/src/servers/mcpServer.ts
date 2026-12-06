@@ -254,7 +254,7 @@ export class MCPServer implements ManagedServer {
         }
 
         try {
-            logIncomingCall("MCP", name, args);
+            logIncomingCall("MCP", name);
             const result = await this.bridge.sendToUxp(name, args, "mcp");
             logOutgoingResult("MCP", name, result);
 

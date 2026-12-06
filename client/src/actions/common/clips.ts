@@ -536,25 +536,39 @@ export async function rippleTrimClipsToPlayhead(
         x.start < y.start ? -1 : x.start > y.start ? 1 : 0,
     );
 
-    // 3. One transaction: trims first, then moves in timeline order, so that every clip moves into already freed space.
-    // For "start", the trimmed clips also move back to the old start (actions add up, see `splitClips`).
+    // 3. Trims first, then moves in timeline order, so that every clip moves into already freed space.
+    // For "start", the trimmed clips also move back to their old start. As actions are computed against the state at their creation,
+    // this move is validated against the UNtrimmed clip: if the removed length exceeds the clip's start time, the clip would end up
+    // before 0 and Premiere rejects the transaction ("Invalid parameter"). In that case, the trim gets its own transaction first.
     const toTimeStamp = await createTimeStampConverter(sequence);
     const removedStart = ppro.TickTime.createWithTicks(a.toString());
     const removedEnd = ppro.TickTime.createWithTicks(b.toString());
+    const removedLength = b - a;
     const backwards = ppro.TickTime.TIME_ZERO.subtract(
         removedEnd.subtract(removedStart),
     );
-    runTransaction(project, `Ripple trim clip ${side}s to playhead`, () => [
-        ...targets.flatMap(({ clip }) =>
+    const label = `Ripple trim clip ${side}s to playhead`;
+    const trims = () =>
+        targets.map(({ clip }) =>
             side === "start"
-                ? [
-                      clip.item.createSetStartAction(playhead),
-                      clip.item.createMoveAction(backwards),
-                  ]
-                : [clip.item.createSetEndAction(playhead)],
-        ),
+                ? clip.item.createSetStartAction(playhead)
+                : clip.item.createSetEndAction(playhead),
+        );
+    const moves = (includeTargets: boolean) => [
+        ...(includeTargets
+            ? targets.map(({ clip }) => clip.item.createMoveAction(backwards))
+            : []),
         ...shifted.map(({ clip }) => clip.item.createMoveAction(backwards)),
-    ]);
+    ];
+    if (side === "start" && targets.some((t) => t.start < removedLength)) {
+        runTransaction(project, `${label} (1/2)`, trims);
+        runTransaction(project, `${label} (2/2)`, () => moves(true));
+    } else {
+        runTransaction(project, label, () => [
+            ...trims(),
+            ...moves(side === "start"),
+        ]);
+    }
 
     return {
         trimmed: await toClipInfos(

@@ -165,7 +165,7 @@ export class WsServer implements ManagedServer {
         action: string,
         args: Record<string, unknown>,
     ): Promise<WsResponse> {
-        logIncomingCall("WS", action, args);
+        logIncomingCall("WS", action);
         const result = await this.bridge.sendToUxp(action, args, "ws");
         logOutgoingResult("WS", action, result);
 
