@@ -3,7 +3,7 @@ import type { ClientMessage, ServerMessage } from "premiereremote-shared";
 import { INTERNAL_WS_PORT } from "premiereremote-shared/config";
 import { Statuses } from "./ui.js";
 
-const WEBSOCKET_URL = `ws://localhost:${INTERNAL_WS_PORT}`;
+const WEBSOCKET_URL = `ws://127.0.0.1:${INTERNAL_WS_PORT}`;
 const RECONNECT_TIMEOUT = 1000;
 const CONNECT_TIMEOUT = 1000;
 
@@ -123,7 +123,7 @@ export class WsClient {
 
         this.ws.addEventListener("close", () => {
             clearTimeout(connectTimer);
-            console.warn(`[core] No WebSocket connection. Reconnecting...`);
+            console.warn(`[core] No WebSocket connection on port ${INTERNAL_WS_PORT}. Reconnecting...`);
             this.ui.setStatus(Statuses.DISCONNECTED);
             this.scheduleReconnect();
         });

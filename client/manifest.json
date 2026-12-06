@@ -12,9 +12,7 @@
     "localFileSystem": "request",
     "clipboard": "readAndWrite",
     "network": {
-      "domains": [
-        "ws://localhost"
-      ]
+      "domains": "all"
     }
   },
   "entrypoints": [

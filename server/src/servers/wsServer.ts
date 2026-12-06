@@ -84,8 +84,9 @@ export class WsServer implements ManagedServer {
 
     close(): Promise<void> {
         return new Promise((resolve) => {
-            if (this.wss) this.wss.close(() => resolve());
-            else resolve();
+            if (!this.wss) return resolve();
+            for (const client of this.wss.clients) client.terminate();
+            this.wss.close(() => resolve());
         });
     }
 

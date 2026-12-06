@@ -81,8 +81,9 @@ export class UxpBridge implements Bridge, ManagedServer {
     close(): Promise<void> {
         this.rejectAllPending("Server is shutting down");
         return new Promise((resolve) => {
-            if (this.wss) this.wss.close(() => resolve());
-            else resolve();
+            if (!this.wss) return resolve();
+            for (const client of this.wss.clients) client.terminate();
+            this.wss.close(() => resolve());
         });
     }
 
